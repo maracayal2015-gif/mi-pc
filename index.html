@@ -67,6 +67,11 @@
     .datos span { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: #8a8a8a; }
     .datos b { display: block; margin-top: 3px; font-size: 11.5px; font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
     .nota { font-size: 11px !important; color: #8f8f8f !important; }
+    .apagada { margin-top: 10px; padding: 10px 12px; border: 1px dashed #3a3a3a; border-radius: 14px; background: #0f0f0f; font-size: 12px; color: #bdbdbd; }
+    .apagada p { margin: 0 0 8px; }
+    .apagada b { color: #fff; }
+    .botones-wol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .enlace { display: inline-flex; align-items: center; text-decoration: none; }
     .pie { text-align: center; }
     .pie a { color: #7a7a7a; font-size: 11.5px; text-decoration: underline; }
   </style>
@@ -97,6 +102,10 @@
         </div>
         <div id="ultimo" class="sub" style="margin-top:8px"></div>
         <div id="pendiente" class="aviso" style="margin-top:6px"></div>
+        <div id="aviso-apagada" class="apagada" hidden>
+          <p><b>PC apagada.</b> Para prenderla se manda un aviso de <b>Wake-on-LAN</b>; eso no puede salir de aquí porque con la PC apagada no hay nada que reciba el botón.</p>
+          <button id="btn-como-prender" class="ghost" type="button">¿Cómo prenderla? ↓</button>
+        </div>
       </section>
 
       <section class="grid" style="margin-top:12px">
@@ -123,13 +132,17 @@
       </div>
       <div id="aviso" class="aviso" style="text-align:center"></div>
 
-      <section class="card wol" style="margin-top:12px">
-        <h2>Prender la PC</h2>
-        <p>Con la PC apagada, usa una app de <b>Wake-on-LAN</b> del iPhone (busca “Wake on LAN” en App Store) con estos datos:</p>
+      <section class="card wol" id="wol" style="margin-top:12px">
+        <h2>Prender la PC (Wake-on-LAN)</h2>
+        <p>El botón de encender va en una app de <b>Wake-on-LAN</b> del iPhone, en la misma Wi-Fi. Usa estos datos de tu PC:</p>
         <div class="datos">
           <div><span>MAC</span><b>BC-5F-F4-5E-DB-86</b></div>
           <div><span>IP</span><b>192.168.1.102</b></div>
           <div><span>Puerto</span><b>9</b></div>
+        </div>
+        <div class="botones-wol">
+          <button id="btn-copiar-wol" class="ghost" type="button">Copiar datos</button>
+          <a class="ghost enlace" href="https://apps.apple.com/search?term=wake%20on%20lan" target="_blank" rel="noopener">Buscar app en App Store</a>
         </div>
         <p class="nota">En casa: con la misma Wi-Fi. Apaga con el botón <b>Apagar</b> de esta app (así queda lista para despertar). Si no despierta, revisa la BIOS (“Wake on LAN / Power on by PCIe”) y desactiva el Inicio rápido de Windows.</p>
         <p class="nota" style="margin-bottom:0">Desde fuera de casa, con la PC apagada del todo, hace falta un enchufe inteligente (BIOS: encender al volver la corriente) o el Wake-on-LAN del router.</p>
@@ -185,6 +198,8 @@
         var ack = e.ultimoAck;
         $('ultimo').textContent = ack ? ('Último comando: ' + etiqueta(ack.accion) + ' · ' + (ack.resultado || '—') + ' · ' + hace(ack.ts)) : '';
         $('pendiente').textContent = e.pendiente ? ('Enviando orden: ' + etiqueta(e.pendiente.accion) + '…') : '';
+        var apagada = $('aviso-apagada');
+        if (apagada) apagada.hidden = online;
       }
       async function refrescar(primera) {
         try {
@@ -243,6 +258,18 @@
       });
       $('btn-cancelar').addEventListener('click', function () { accion('cancelar'); });
       $('btn-refrescar').addEventListener('click', function () { refrescar(false); });
+      var btnComo = document.getElementById('btn-como-prender');
+      if (btnComo) btnComo.addEventListener('click', function () { var w = document.getElementById('wol'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      var btnCopiar = document.getElementById('btn-copiar-wol');
+      if (btnCopiar) btnCopiar.addEventListener('click', function () {
+        var texto = 'MAC: BC-5F-F4-5E-DB-86\nIP: 192.168.1.102\nPuerto: 9';
+        var listo = function () { btnCopiar.textContent = 'Copiado'; setTimeout(function () { btnCopiar.textContent = 'Copiar datos'; }, 2000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).then(listo).catch(function () { btnCopiar.textContent = 'No se pudo copiar'; });
+        } else {
+          btnCopiar.textContent = 'No disponible';
+        }
+      });
       $('btn-salir').addEventListener('click', function (ev) { ev.preventDefault(); localStorage.removeItem(CLAVE); codigo = ''; $('codigo').value = ''; mostrarGate(''); });
 
       if ('serviceWorker' in navigator) {
