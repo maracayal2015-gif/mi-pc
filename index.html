@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Mi PC</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mi PC">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: #0b0b0b; color: #f2f2f2; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; }
+    body { min-height: 100vh; padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .marca { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #8a8a8a; }
+    h1 { margin: 2px 0 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { color: #9a9a9a; font-size: 12.5px; } 
+
+    .card { background: #121212; border: 1px solid #242424; border-radius: 20px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; border: 1px solid #3a3a3a; color: #c9c9c9; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 99px; background: #8a8a8a; }
+    .pill.ok { border-color: rgba(52,211,153,.45); color: #34d399; }
+    .pill.ok .dot { background: #34d399; animation: pulso 2.2s ease-in-out infinite; }
+    .pill.mal { border-color: rgba(251,191,36,.4); color: #fbbf24; }
+    .pill.mal .dot { background: #fbbf24; }
+    @keyframes pulso { 0%,100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.5); opacity: .55 } }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ctrl { appearance: none; border: 1px solid #2a2a2a; background: #151515; color: #f2f2f2; border-radius: 20px; padding: 16px 14px; text-align: left; font: inherit; cursor: pointer; transition: transform .14s ease, background .18s ease, border-color .18s ease; }
+    .ctrl:active { transform: scale(.97); }
+    .ctrl svg { width: 22px; height: 22px; display: block; }
+    .ctrl b { display: block; margin-top: 10px; font-size: 15px; }
+    .ctrl small { display: block; margin-top: 2px; font-size: 10.5px; color: #8d8d8d; }
+    .ctrl.apagar { border-color: rgba(248,113,113,.35); }
+    .ctrl.apagar svg { color: #fb7185; }
+    .ctrl.reiniciar svg { color: #f4eb16; }
+    .ctrl.suspender svg { color: #7dd3fc; }
+    .ctrl.bloquear svg { color: #34d399; }
+
+    .ghost { appearance: none; border: 1px solid #2f2f2f; background: transparent; color: #d7d7d7; border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 12px; cursor: pointer; transition: background .18s ease; }
+    .ghost:active { background: #1b1b1b; }
+    .fila2 { display: flex; justify-content: center; }
+
+    .aviso { font-size: 12px; min-height: 16px; color: #9a9a9a; }
+    .aviso.ok { color: #34d399; }
+    .aviso.mal { color: #fb7185; }
+
+    .gate h2 { margin: 0 0 4px; font-size: 18px; }
+    .gate p { margin: 0 0 12px; color: #9a9a9a; font-size: 12.5px; }
+    .gate input { width: 100%; appearance: none; background: #0d0d0d; border: 1px solid #2f2f2f; border-radius: 14px; color: #fff; font: inherit; font-size: 20px; letter-spacing: .18em; text-transform: uppercase; text-align: center; padding: 13px 12px; margin-bottom: 10px; }
+    .gate input:focus { outline: none; border-color: #f4eb16; box-shadow: 0 0 0 3px rgba(244,235,22,.12); }
+    .btn { width: 100%; appearance: none; border: 0; background: #f4eb16; color: #0b0b0b; font: inherit; font-weight: 700; font-size: 15px; border-radius: 14px; padding: 13px; cursor: pointer; transition: transform .12s ease, filter .18s ease; }
+    .btn:active { transform: scale(.98); filter: brightness(.95); }
+    .gate .error { color: #fb7185; font-size: 12px; min-height: 16px; margin-top: 8px; }
+
+    .wol h2 { margin: 0 0 6px; font-size: 16px; }
+    .wol p { margin: 0 0 10px; font-size: 12.5px; color: #b9b9b9; line-height: 1.45; }
+    .datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+    .datos div { background: #171717; border: 1px solid #262626; border-radius: 13px; padding: 9px 10px; min-width: 0; }
+    .datos span { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: #8a8a8a; }
+    .datos b { display: block; margin-top: 3px; font-size: 11.5px; font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+    .nota { font-size: 11px !important; color: #8f8f8f !important; }
+    .pie { text-align: center; }
+    .pie a { color: #7a7a7a; font-size: 11.5px; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Mi PC</h1>
+      <div class="sub">Apagar, reiniciar o suspender tu computadora desde el teléfono.</div>
+    </header>
+
+    <section id="gate" class="card gate" hidden>
+      <h2>Código de acceso</h2>
+      <p>Escribe el código que te dio la PC. Se recuerda en este teléfono.</p>
+      <input id="codigo" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX">
+      <button id="btn-entrar" class="btn" type="button">Entrar</button>
+      <div id="gate-error" class="error"></div>
+    </section>
+
+    <main id="panel" hidden>
+      <section class="card">
+        <div class="row">
+          <div>
+            <div id="estado-pill" class="pill"><span class="dot"></span><span id="estado-txt">Conectando…</span></div>
+            <div id="estado-pc" class="sub" style="margin-top:8px"></div>
+          </div>
+          <button id="btn-refrescar" class="ghost" type="button">Actualizar</button>
+        </div>
+        <div id="ultimo" class="sub" style="margin-top:8px"></div>
+        <div id="pendiente" class="aviso" style="margin-top:6px"></div>
+      </section>
+
+      <section class="grid" style="margin-top:12px">
+        <button class="ctrl apagar" type="button" data-accion="apagar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <b>Apagar</b><small>Apagado completo</small>
+        </button>
+        <button class="ctrl reiniciar" type="button" data-accion="reiniciar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <b>Reiniciar</b><small>Reinicio completo</small>
+        </button>
+        <button class="ctrl suspender" type="button" data-accion="suspender">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <b>Suspender</b><small>Modo suspensión</small>
+        </button>
+        <button class="ctrl bloquear" type="button" data-accion="bloquear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <b>Bloquear</b><small>Cerrar la sesión</small>
+        </button>
+      </section>
+
+      <div class="fila2" style="margin:12px 0 4px">
+        <button id="btn-cancelar" class="ghost" type="button">Cancelar apagado</button>
+      </div>
+      <div id="aviso" class="aviso" style="text-align:center"></div>
+
+      <section class="card wol" style="margin-top:12px">
+        <h2>Prender la PC</h2>
+        <p>Con la PC apagada, usa una app de <b>Wake-on-LAN</b> del iPhone (busca “Wake on LAN” en App Store) con estos datos:</p>
+        <div class="datos">
+          <div><span>MAC</span><b>BC-5F-F4-5E-DB-86</b></div>
+          <div><span>IP</span><b>192.168.1.102</b></div>
+          <div><span>Puerto</span><b>9</b></div>
+        </div>
+        <p class="nota">En casa: con la misma Wi-Fi. Apaga con el botón <b>Apagar</b> de esta app (así queda lista para despertar). Si no despierta, revisa la BIOS (“Wake on LAN / Power on by PCIe”) y desactiva el Inicio rápido de Windows.</p>
+        <p class="nota" style="margin-bottom:0">Desde fuera de casa, con la PC apagada del todo, hace falta un enchufe inteligente (BIOS: encender al volver la corriente) o el Wake-on-LAN del router.</p>
+      </section>
+
+      <p class="pie"><a id="btn-salir" href="#">Cambiar código / salir</a></p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var CLAVE = 'bdj_mipc_code';
+      var codigo = localStorage.getItem(CLAVE) || '';
+      var timer = null;
+      function $(id) { return document.getElementById(id); }
+      function normalizar(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+      function etiqueta(a) {
+        return { apagar: 'Apagar', reiniciar: 'Reiniciar', suspender: 'Suspender', bloquear: 'Bloquear', cancelar: 'Cancelar apagado', ping: 'Prueba' }[a] || String(a || '');
+      }
+      function hace(iso) {
+        var t = Date.parse(iso || '');
+        if (!isFinite(t)) return '';
+        var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+        if (s < 60) return 'hace ' + s + ' s';
+        if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min';
+        if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
+        return 'hace ' + Math.round(s / 86400) + ' día(s)';
+      }
+      async function api(metodo, cuerpo) {
+        var r = await fetch('https://boutique-inventario.vercel.app/api/pc', {
+          method: metodo,
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'x-pc-code': codigo },
+          body: metodo === 'POST' ? JSON.stringify(cuerpo || {}) : undefined
+        });
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) { var e = new Error(d.error || ('Error ' + r.status)); e.status = r.status; throw e; }
+        return d;
+      }
+      function mostrarGate(msg) {
+        $('gate').hidden = false;
+        $('panel').hidden = true;
+        $('gate-error').textContent = msg || '';
+        if (timer) { clearInterval(timer); timer = null; }
+      }
+      function pintar(e) {
+        var ag = e.agente || null;
+        var lat = ag && ag.latido ? Date.parse(ag.latido) : 0;
+        var online = isFinite(lat) && (Date.now() - lat) < 60000;
+        $('estado-pill').className = 'pill ' + (online ? 'ok' : 'mal');
+        $('estado-txt').textContent = online ? 'PC en línea' : 'PC apagada o agente sin conexión';
+        $('estado-pc').textContent = (ag && ag.pc ? ag.pc : '') + (ag && ag.latido ? ' · último aviso ' + hace(ag.latido) : '');
+        var ack = e.ultimoAck;
+        $('ultimo').textContent = ack ? ('Último comando: ' + etiqueta(ack.accion) + ' · ' + (ack.resultado || '—') + ' · ' + hace(ack.ts)) : '';
+        $('pendiente').textContent = e.pendiente ? ('Enviando orden: ' + etiqueta(e.pendiente.accion) + '…') : '';
+      }
+      async function refrescar(primera) {
+        try {
+          var d = await api('GET');
+          pintar(d.estado || {});
+          if (primera) {
+            $('gate').hidden = true;
+            $('panel').hidden = false;
+            if (!timer) timer = setInterval(function () { refrescar(false); }, 8000);
+          }
+        } catch (err) {
+          if (err.status === 401) {
+            localStorage.removeItem(CLAVE);
+            codigo = '';
+            mostrarGate(err.status === 401 ? 'Código incorrecto o vencido.' : '');
+          } else {
+            $('estado-pill').className = 'pill mal';
+            $('estado-txt').textContent = 'Sin conexión';
+          }
+        }
+      }
+      async function accion(a) {
+        var preguntas = { apagar: '¿Apagar la PC ahora?', reiniciar: '¿Reiniciar la PC?', suspender: '¿Suspender la PC?', bloquear: '¿Bloquear la PC?', cancelar: '¿Cancelar el apagado?' };
+        if (!confirm(preguntas[a] || ('¿' + a + '?'))) return;
+        try {
+          await api('POST', { accion: a });
+          $('aviso').className = 'aviso ok';
+          $('aviso').textContent = a === 'cancelar' ? 'Cancelación enviada.' : ('Orden de ' + etiqueta(a).toLowerCase() + ' enviada. La PC la ejecuta en unos segundos.');
+          refrescar(false);
+        } catch (err) {
+          $('aviso').className = 'aviso mal';
+          $('aviso').textContent = (err && err.message) || 'No se pudo enviar.';
+          if (err.status === 401) { localStorage.removeItem(CLAVE); codigo = ''; mostrarGate('Código incorrecto.'); }
+        }
+      }
+
+      $('btn-entrar').addEventListener('click', async function () {
+        codigo = normalizar($('codigo').value);
+        if (codigo.length < 4) { $('gate-error').textContent = 'Escribe el código completo.'; return; }
+        try {
+          var d = await api('GET');
+          localStorage.setItem(CLAVE, codigo);
+          $('codigo').value = '';
+          pintar(d.estado || {});
+          $('gate').hidden = true;
+          $('panel').hidden = false;
+          $('gate-error').textContent = '';
+          if (!timer) timer = setInterval(function () { refrescar(false); }, 8000);
+        } catch (err) {
+          $('gate-error').textContent = err && err.status === 401 ? 'Código incorrecto.' : 'No se pudo conectar. Inténtalo otra vez.';
+        }
+      });
+      $('codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btn-entrar').click(); });
+      document.querySelectorAll('[data-accion]').forEach(function (b) {
+        b.addEventListener('click', function () { accion(b.getAttribute('data-accion')); });
+      });
+      $('btn-cancelar').addEventListener('click', function () { accion('cancelar'); });
+      $('btn-refrescar').addEventListener('click', function () { refrescar(false); });
+      $('btn-salir').addEventListener('click', function (ev) { ev.preventDefault(); localStorage.removeItem(CLAVE); codigo = ''; $('codigo').value = ''; mostrarGate(''); });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+      if (codigo) { refrescar(true); } else { mostrarGate(''); }
+    })();
+  </script>
+</body>
+</html>
