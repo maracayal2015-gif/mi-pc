@@ -1,6 +1,6 @@
 // Service worker mínimo de la app "Mi PC": guarda la pantalla para que abra
 // aunque falle la red. Las llamadas a /api/pc no pasan por aquí.
-const CACHE = 'mipc-1';
+const CACHE = 'mipc-2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
